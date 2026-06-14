@@ -18,19 +18,27 @@ router.get('/search', async (req, res) => {
   if (!q?.trim()) return res.json({ snacks: [] })
 
   try {
-    const url = `${OFF}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&json=1&page_size=20&fields=code,product_name,brands,image_url,nutriments`
+    const url = `${OFF}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&json=1&page_size=50&fields=code,product_name,brands,image_front_small_url,image_url,nutriments`
     const response = await fetch(url)
     const data = await response.json()
 
+    const seen = new Set()
     const snacks = (data.products || [])
-      .filter(p => p.product_name)
+      .filter(p => p.product_name && p.code)
       .map(p => ({
         barcode:   p.code,
-        name:      p.product_name,
-        brand:     p.brands || null,
-        imageUrl:  p.image_url || null,
+        name:      p.product_name.trim(),
+        brand:     p.brands?.split(',')[0].trim() || null,
+        imageUrl:  p.image_front_small_url || p.image_url || null,
         nutrition: parseNutrition(p.nutriments)
       }))
+      .filter(p => {
+        const key = `${p.name.toLowerCase()}|${(p.brand || '').toLowerCase()}`
+        if (seen.has(key)) return false
+        seen.add(key)
+        return true
+      })
+      .slice(0, 20)
 
     res.json({ snacks })
   } catch {

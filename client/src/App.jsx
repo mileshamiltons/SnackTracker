@@ -13,12 +13,12 @@ export default function App() {
       <Navbar />
       <main className="container">
         <Routes>
-          <Route path="/"                    element={<Home />} />
-          <Route path="/search"              element={<Search />} />
-          <Route path="/snack/:barcode"      element={<SnackDetail />} />
-          <Route path="/login"               element={<Login />} />
-          <Route path="/register"            element={<Register />} />
-          <Route path="/profile/:username"   element={<Profile />} />
+          <Route path="/"                  element={<Home />} />
+          <Route path="/search"            element={<Search />} />
+          <Route path="/snack/:barcode"    element={<SnackDetail />} />
+          <Route path="/login"             element={<Login />} />
+          <Route path="/register"          element={<Register />} />
+          <Route path="/profile/:username" element={<Profile />} />
         </Routes>
       </main>
     </BrowserRouter>

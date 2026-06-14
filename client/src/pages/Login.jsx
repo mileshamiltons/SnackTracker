@@ -49,6 +49,11 @@ export default function Login() {
             {loading ? 'Logging in...' : 'Login'}
           </button>
         </form>
+        <div className="auth-divider"><span>or</span></div>
+        <a href="http://localhost:5001/api/auth/google" className="btn-google full-width">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="18" height="18" />
+          Continue with Google
+        </a>
         <p className="auth-link">
           Don't have an account? <Link to="/register">Sign up</Link>
         </p>

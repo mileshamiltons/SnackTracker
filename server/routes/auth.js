@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
+import passport from '../config/passport.js'
 import User from '../models/User.js'
 
 const router = Router()
@@ -51,5 +52,18 @@ router.get('/me', async (req, res) => {
     res.json({ user: null })
   }
 })
+
+router.get('/google',
+  passport.authenticate('google', { scope: ['profile', 'email'], session: false })
+)
+
+router.get('/google/callback',
+  passport.authenticate('google', { session: false, failureRedirect: 'http://localhost:5173/login' }),
+  (req, res) => {
+    const token = jwt.sign({ id: req.user._id, username: req.user.username }, process.env.JWT_SECRET, { expiresIn: '7d' })
+    res.cookie('token', token, COOKIE_OPTS)
+    res.redirect(`http://localhost:5173/profile/${req.user.username}`)
+  }
+)
 
 export default router

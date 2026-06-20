@@ -49,10 +49,28 @@ router.post('/activity/tried', requireAuth, async (req, res) => {
   }
 })
 
+router.post('/activity/untried', requireAuth, async (req, res) => {
+  try {
+    await User.findByIdAndUpdate(req.user.id, { $pull: { triedSnacks: req.body.snackId } })
+    res.json({ message: 'Unmarked' })
+  } catch {
+    res.status(500).json({ error: 'Server error' })
+  }
+})
+
 router.post('/activity/want-to-try', requireAuth, async (req, res) => {
   try {
     await User.findByIdAndUpdate(req.user.id, { $addToSet: { wantToTrySnacks: req.body.snackId } })
     res.json({ message: 'Marked as want to try' })
+  } catch {
+    res.status(500).json({ error: 'Server error' })
+  }
+})
+
+router.post('/activity/remove-want-to-try', requireAuth, async (req, res) => {
+  try {
+    await User.findByIdAndUpdate(req.user.id, { $pull: { wantToTrySnacks: req.body.snackId } })
+    res.json({ message: 'Unmarked' })
   } catch {
     res.status(500).json({ error: 'Server error' })
   }

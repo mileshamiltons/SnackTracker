@@ -92,10 +92,12 @@ a:hover { text-decoration: underline; }
 .search-input:focus { border-color: var(--accent); }
 
 /* Home */
-.home { text-align: center; padding: 80px 24px; }
-.home h1 { font-size: 2.5rem; margin-bottom: 12px; }
-.home p { color: var(--muted); margin-bottom: 32px; font-size: 1.1rem; }
-.home .search-form { max-width: 480px; margin: 0 auto; }
+.home-hero { text-align: center; padding: 60px 24px 40px; }
+.home-hero h1 { font-size: 2.5rem; margin-bottom: 12px; }
+.home-hero p { color: var(--muted); margin-bottom: 32px; font-size: 1.1rem; }
+.home-hero .search-form { max-width: 480px; margin: 0 auto; }
+.featured-section { margin-top: 8px; }
+.featured-section h2 { font-size: 1.2rem; font-weight: 600; margin-bottom: 16px; }
 
 /* Snack grid */
 .snack-grid {
@@ -114,7 +116,42 @@ a:hover { text-decoration: underline; }
   color: var(--text);
   transition: box-shadow 0.15s;
 }
+.snack-card { position: relative; }
 .snack-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); text-decoration: none; }
+.snack-card--active { border-color: var(--accent) !important; }
+.snack-card:hover .snack-card-actions { opacity: 1; }
+.snack-card-actions {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.snack-card-actions--visible { opacity: 1; }
+.card-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  border-radius: 20px;
+  border: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  color: var(--text);
+  transition: background 0.15s;
+}
+.card-action-btn:hover { background: #fff; }
+.card-action-btn:disabled { cursor: default; }
+.card-action-btn.active-tried { background: var(--accent); color: #fff; box-shadow: 0 1px 4px rgba(108,71,255,0.35); }
+.card-action-btn.active-tried:hover { background: var(--accent-hover); }
+.card-action-btn.active-bookmark { background: var(--accent); color: #fff; box-shadow: 0 1px 4px rgba(108,71,255,0.35); }
+.card-action-btn.active-bookmark:hover { background: var(--accent-hover); }
 .snack-card img { width: 100%; height: 140px; object-fit: contain; background: #f5f5f5; padding: 8px; }
 .snack-card.small img { height: 90px; }
 .no-image {

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
-import { useSearchParams, Link } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import api from '../api'
+import SnackCard from '../components/SnackCard'
 
 export default function Search() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -48,23 +49,7 @@ export default function Search() {
 
       <div className="snack-grid">
         {snacks.map(snack => (
-          <Link
-            key={snack.barcode}
-            to={`/snack/${snack.barcode}`}
-            className="snack-card"
-          >
-            {snack.imageUrl
-              ? <img src={snack.imageUrl} alt={snack.name} />
-              : <div className="no-image">No image</div>
-            }
-            <div className="snack-card-body">
-              <h3>{snack.name}</h3>
-              {snack.brand && <p className="brand">{snack.brand}</p>}
-              {snack.nutrition.calories != null && (
-                <p className="calories">{Math.round(snack.nutrition.calories)} cal / 100g</p>
-              )}
-            </div>
-          </Link>
+          <SnackCard key={snack.barcode} snack={snack} />
         ))}
       </div>
     </div>

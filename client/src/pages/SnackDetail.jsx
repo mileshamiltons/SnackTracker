@@ -25,13 +25,12 @@ function NutritionRow({ label, value, unit }) {
 
 export default function SnackDetail() {
   const { barcode } = useParams()
-  const { user } = useAuth()
+  const { user, triedSnacks, wantToTrySnacks, toggleTried, toggleWantToTry } = useAuth()
 
   const [snack, setSnack] = useState(null)
   const [reviews, setReviews] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const [activityStatus, setActivityStatus] = useState({ tried: false, wantToTry: false })
 
   const [rating, setRating] = useState(5)
   const [reviewText, setReviewText] = useState('')
@@ -51,18 +50,6 @@ export default function SnackDetail() {
       .catch(() => setError('Could not load snack.'))
       .finally(() => setLoading(false))
   }, [barcode])
-
-  const markTried = async () => {
-    if (!user) return
-    await api.post('/api/users/activity/tried', { snackId: snack._id })
-    setActivityStatus(s => ({ ...s, tried: true }))
-  }
-
-  const markWantToTry = async () => {
-    if (!user) return
-    await api.post('/api/users/activity/want-to-try', { snackId: snack._id })
-    setActivityStatus(s => ({ ...s, wantToTry: true }))
-  }
 
   const submitReview = async e => {
     e.preventDefault()
@@ -91,6 +78,9 @@ export default function SnackDetail() {
   if (error)   return <div className="page"><p className="status error">{error}</p></div>
   if (!snack)  return null
 
+  const snackId   = snack._id?.toString()
+  const tried     = snackId ? triedSnacks.has(snackId)     : false
+  const wantToTry = snackId ? wantToTrySnacks.has(snackId) : false
   const hasReviewed = reviews.some(r => r.userId._id === user?.id || r.userId._id === user?._id)
 
   return (
@@ -110,18 +100,16 @@ export default function SnackDetail() {
             {user ? (
               <>
                 <button
-                  onClick={markTried}
-                  className={activityStatus.tried ? 'btn-primary active' : 'btn-primary'}
-                  disabled={activityStatus.tried}
+                  onClick={() => toggleTried(snack._id)}
+                  className={tried ? 'btn-primary' : 'btn-primary'}
                 >
-                  {activityStatus.tried ? 'Tried!' : 'Mark as Tried'}
+                  {tried ? 'Tried ✓' : 'Mark as Tried'}
                 </button>
                 <button
-                  onClick={markWantToTry}
-                  className={activityStatus.wantToTry ? 'btn-secondary active' : 'btn-secondary'}
-                  disabled={activityStatus.wantToTry}
+                  onClick={() => toggleWantToTry(snack._id)}
+                  className="btn-secondary"
                 >
-                  {activityStatus.wantToTry ? 'On your list!' : 'Want to Try'}
+                  {wantToTry ? 'On your list 🔖' : 'Want to Try'}
                 </button>
               </>
             ) : (

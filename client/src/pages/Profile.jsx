@@ -3,21 +3,35 @@ import { useParams, Link } from 'react-router-dom'
 import api from '../api'
 import { useAuth } from '../context/AuthContext'
 
+function Stars({ rating }) {
+  return (
+    <span className="stars">
+      {[1,2,3,4,5].map(n => (
+        <span key={n} className={n <= Math.round(rating) ? 'star filled' : 'star'}>★</span>
+      ))}
+    </span>
+  )
+}
+
 export default function Profile() {
   const { username } = useParams()
   const { user: me } = useAuth()
-  const [profile, setProfile] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const [profile,  setProfile]  = useState(null)
+  const [reviews,  setReviews]  = useState([])
+  const [loading,  setLoading]  = useState(true)
+  const [error,    setError]    = useState(null)
   const [following, setFollowing] = useState(false)
 
   useEffect(() => {
     setLoading(true)
     api.get(`/api/users/${username}`)
       .then(res => {
-        setProfile(res.data.user)
-        if (me) setFollowing(res.data.user.followers.some(f => f === me.id || f._id === me.id))
+        const u = res.data.user
+        setProfile(u)
+        if (me) setFollowing(u.followers.some(f => f === me.id || f?._id === me.id))
+        return api.get(`/api/reviews/user/${u._id}`)
       })
+      .then(res => setReviews(res.data.reviews))
       .catch(() => setError('User not found'))
       .finally(() => setLoading(false))
   }, [username, me])
@@ -39,6 +53,9 @@ export default function Profile() {
   if (!profile) return null
 
   const isMe = me?.username === username
+  const avgRating = reviews.length
+    ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
+    : null
 
   return (
     <div className="page profile-page">
@@ -50,12 +67,10 @@ export default function Profile() {
             <span><strong>{profile.followers.length}</strong> followers</span>
             <span><strong>{profile.following.length}</strong> following</span>
             <span><strong>{profile.triedSnacks.length}</strong> tried</span>
+            {avgRating && <span><strong>{avgRating}★</strong> avg rating</span>}
           </div>
           {!isMe && me && (
-            <button
-              onClick={toggleFollow}
-              className={following ? 'btn-secondary' : 'btn-primary'}
-            >
+            <button onClick={toggleFollow} className={following ? 'btn-secondary' : 'btn-primary'}>
               {following ? 'Unfollow' : 'Follow'}
             </button>
           )}
@@ -96,7 +111,25 @@ export default function Profile() {
         </section>
       )}
 
-      {profile.triedSnacks.length === 0 && profile.wantToTrySnacks.length === 0 && (
+      {reviews.length > 0 && (
+        <section className="profile-section">
+          <h2>Recent Reviews</h2>
+          {reviews.map(review => (
+            <div key={review._id} className="review-card">
+              <div className="review-header">
+                <Link to={`/snack/${review.snackId?.barcode}`} className="review-author">
+                  {review.snackId?.name}
+                </Link>
+                <Stars rating={review.rating} />
+              </div>
+              {review.reviewText && <p className="review-text">{review.reviewText}</p>}
+              <p className="review-date">{new Date(review.createdAt).toLocaleDateString()}</p>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {profile.triedSnacks.length === 0 && profile.wantToTrySnacks.length === 0 && reviews.length === 0 && (
         <p className="status">No snacks tracked yet.</p>
       )}
     </div>

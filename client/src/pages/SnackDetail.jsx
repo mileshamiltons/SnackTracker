@@ -3,6 +3,38 @@ import { useParams, Link } from 'react-router-dom'
 import api from '../api'
 import { useAuth } from '../context/AuthContext'
 
+function ReviewCard({ review, currentUser }) {
+  const [liked,     setLiked]     = useState(review.likes?.map(id => id.toString()).includes(currentUser?.id))
+  const [likeCount, setLikeCount] = useState(review.likes?.length || 0)
+
+  const toggleLike = async () => {
+    if (!currentUser) return
+    const res = await api.post(`/api/reviews/${review._id}/like`)
+    setLiked(res.data.liked)
+    setLikeCount(res.data.likeCount)
+  }
+
+  return (
+    <div className="review-card">
+      <div className="review-header">
+        <Link to={`/profile/${review.userId.username}`} className="review-author">
+          {review.userId.username}
+        </Link>
+        <Stars rating={review.rating} />
+      </div>
+      {review.reviewText && <p className="review-text">{review.reviewText}</p>}
+      <div className="review-footer">
+        <p className="review-date">{new Date(review.createdAt).toLocaleDateString()}</p>
+        {currentUser && (
+          <button onClick={toggleLike} className={`like-btn ${liked ? 'liked' : ''}`}>
+            ♥ {likeCount > 0 && likeCount}
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
 function Stars({ rating }) {
   return (
     <span className="stars">
@@ -164,16 +196,7 @@ export default function SnackDetail() {
         {reviews.length === 0 && <p className="status">No reviews yet. Be the first!</p>}
 
         {reviews.map(review => (
-          <div key={review._id} className="review-card">
-            <div className="review-header">
-              <Link to={`/profile/${review.userId.username}`} className="review-author">
-                {review.userId.username}
-              </Link>
-              <Stars rating={review.rating} />
-            </div>
-            {review.reviewText && <p className="review-text">{review.reviewText}</p>}
-            <p className="review-date">{new Date(review.createdAt).toLocaleDateString()}</p>
-          </div>
+          <ReviewCard key={review._id} review={review} currentUser={user} />
         ))}
       </div>
     </div>

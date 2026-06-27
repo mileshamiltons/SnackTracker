@@ -50,6 +50,18 @@ export default function Home() {
             </div>
         }
       </section>
+
+      <section className="coming-soon-section">
+        <h2>Coming Soon</h2>
+        <div className="coming-soon-card">
+          <div className="coming-soon-icon">+</div>
+          <div>
+            <h3>Submit a Snack</h3>
+            <p>Found a snack we're missing? Soon you'll be able to add it yourself.</p>
+          </div>
+          <span className="badge-soon">Beta</span>
+        </div>
+      </section>
     </div>
   )
 }

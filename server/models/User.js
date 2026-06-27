@@ -9,7 +9,8 @@ const userSchema = new mongoose.Schema({
   followers:       [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   following:       [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   triedSnacks:     [{ type: mongoose.Schema.Types.ObjectId, ref: 'Snack' }],
-  wantToTrySnacks: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Snack' }]
+  wantToTrySnacks: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Snack' }],
+  isAdmin:         { type: Boolean, default: false }
 }, { timestamps: true })
 
 export default mongoose.model('User', userSchema)

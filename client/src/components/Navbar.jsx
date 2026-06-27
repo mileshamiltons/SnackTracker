@@ -15,6 +15,8 @@ export default function Navbar() {
       <Link to="/" className="navbar-brand">SnackTracker</Link>
       <div className="navbar-links">
         <Link to="/search">Search</Link>
+        {user && <Link to="/feed">Activity</Link>}
+        {user?.isAdmin && <Link to="/admin" className="btn-admin">Admin</Link>}
         {user ? (
           <>
             <Link to={`/profile/${user.username}`}>{user.username}</Link>

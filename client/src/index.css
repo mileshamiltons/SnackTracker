@@ -250,6 +250,29 @@ a:hover { text-decoration: underline; }
 .profile-section { margin-bottom: 32px; }
 .profile-section h2 { font-size: 1.1rem; margin-bottom: 16px; }
 
+/* Review likes */
+.review-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+.like-btn { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 0.9rem; padding: 4px 8px; border-radius: 20px; transition: all 0.15s; }
+.like-btn:hover { background: #fff0f3; color: #e0245e; }
+.like-btn.liked { color: #e0245e; font-weight: 600; }
+
+/* Feed */
+.feed-title { font-size: 1.4rem; margin-bottom: 24px; }
+.feed-item { display: flex; align-items: flex-start; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--border); }
+.feed-item:last-child { border-bottom: none; }
+.feed-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 700; flex-shrink: 0; }
+.feed-content { flex: 1; }
+.feed-username { font-weight: 600; color: var(--text); }
+.feed-username:hover { text-decoration: underline; }
+.feed-text { font-size: 0.95rem; line-height: 1.5; }
+.feed-text a { color: var(--text); }
+.feed-text a:hover { color: var(--accent); text-decoration: underline; }
+.feed-text .stars { margin-left: 6px; }
+.feed-review-text { font-size: 0.875rem; color: var(--muted); margin-top: 4px; font-style: italic; }
+.feed-time { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+.feed-snack-img { flex-shrink: 0; }
+.feed-snack-img img { width: 52px; height: 52px; object-fit: contain; border-radius: 8px; border: 1px solid var(--border); background: #f5f5f5; }
+
 /* Misc */
 .page { padding: 0; }
 .status { color: var(--muted); font-size: 0.95rem; padding: 24px 0; }

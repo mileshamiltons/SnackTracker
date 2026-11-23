@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react'
-import api from '../api'
+import api, { tokenStore } from '../api'
 
 const AuthContext = createContext(null)
 
@@ -8,7 +8,8 @@ function toIdSet(arr = []) {
 }
 
 export function AuthProvider({ children }) {
-  const [user, setUser]                   = useState(undefined)
+  // undefined = still checking the saved token; null = signed out
+  const [user, setUser]                   = useState(() => (tokenStore.get() ? undefined : null))
   const [triedSnacks, setTriedSnacks]     = useState(new Set())
   const [wantToTrySnacks, setWantToTry]   = useState(new Set())
 
@@ -19,25 +20,30 @@ export function AuthProvider({ children }) {
   }
 
   useEffect(() => {
+    if (!tokenStore.get()) return
     api.get('/api/auth/me')
       .then(res => loadUser(res.data.user))
-      .catch(() => loadUser(null))
+      .catch(() => { tokenStore.clear(); loadUser(null) })
   }, [])
+
+  const signIn = (data) => {
+    tokenStore.set(data.token)
+    loadUser(data.user)
+    return data.user
+  }
 
   const login = async (email, password) => {
     const res = await api.post('/api/auth/login', { email, password })
-    loadUser(res.data.user)
-    return res.data.user
+    return signIn(res.data)
   }
 
   const register = async (username, email, password) => {
     const res = await api.post('/api/auth/register', { username, email, password })
-    loadUser(res.data.user)
-    return res.data.user
+    return signIn(res.data)
   }
 
   const logout = async () => {
-    await api.post('/api/auth/logout')
+    tokenStore.clear()
     loadUser(null)
   }
 

@@ -51,18 +51,13 @@ export default function Register() {
             value={password}
             onChange={e => setPassword(e.target.value)}
             required
-            minLength={6}
+            minLength={8}
           />
           {error && <p className="error">{error}</p>}
           <button type="submit" className="btn-primary full-width" disabled={loading}>
             {loading ? 'Creating account...' : 'Sign up'}
           </button>
         </form>
-        <div className="auth-divider"><span>or</span></div>
-        <a href="http://localhost:5001/api/auth/google" className="btn-google full-width">
-          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="18" height="18" />
-          Continue with Google
-        </a>
         <p className="auth-link">
           Already have an account? <Link to="/login">Login</Link>
         </p>

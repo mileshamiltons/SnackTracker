@@ -74,7 +74,7 @@ export const ratings = pgTable('ratings', {
   userId:      integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   productId:   integer('product_id').notNull().references(() => products.id, { onDelete: 'cascade' }),
   expectation: smallint('expectation'),         // 1-5, set before tasting (hype)
-  stars:       smallint('stars'),               // 1-5, each with a fixed meaning (see client)
+  stars:       smallint('stars'),               // 1-10 taste, each with a fixed label (client/src/lib/ratings.js)
   vsOriginal:  vsOriginal('vs_original'),
   buyAgain:    boolean('buy_again'),
   notes:       text('notes'),
@@ -83,7 +83,7 @@ export const ratings = pgTable('ratings', {
 }, t => [
   uniqueIndex('ratings_user_product_idx').on(t.userId, t.productId),
   check('ratings_expectation_range', sql`${t.expectation} between 1 and 5`),
-  check('ratings_stars_range', sql`${t.stars} between 1 and 5`)
+  check('ratings_stars_range', sql`${t.stars} between 1 and 10`)
 ])
 
 // --- Social features: tables kept so they can be switched back on later; hidden in v1 ---

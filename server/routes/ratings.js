@@ -6,7 +6,9 @@ import requireAuth from '../middleware/auth.js'
 const router = Router()
 const VS = ['worse', 'same', 'better', 'no_original']
 
-const oneToFive = v => (v === null ? null : Number.isInteger(v) && v >= 1 && v <= 5 ? v : undefined)
+// expectation (hype) is 1-5, stars (taste) is 1-10
+const MAX = { expectation: 5, stars: 10 }
+const inRange = (v, max) => (v === null ? null : Number.isInteger(v) && v >= 1 && v <= max ? v : undefined)
 
 // Create or update your rating for a product. Send only the fields you're changing.
 // Setting expectation without stars = want to try. Setting stars = tried.
@@ -17,8 +19,8 @@ router.put('/:productId', requireAuth, async (req, res) => {
 
   for (const k of ['expectation', 'stars']) {
     if (k in body) {
-      const v = oneToFive(body[k])
-      if (v === undefined) return res.status(400).json({ error: `${k} must be 1-5 or null` })
+      const v = inRange(body[k], MAX[k])
+      if (v === undefined) return res.status(400).json({ error: `${k} must be 1-${MAX[k]} or null` })
       fields[k] = v
     }
   }

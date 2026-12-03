@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { and, eq, sql, desc } from 'drizzle-orm'
 import { db, products, sightings, ratings } from '../db/index.js'
 import { normalizeBarcode } from '../lib/barcode.js'
+import { lookupBarcode } from '../lib/lookup.js'
 import requireAuth, { optionalAuth } from '../middleware/auth.js'
 
 const router = Router()
@@ -85,6 +86,14 @@ router.get('/:barcode', optionalAuth, async (req, res) => {
   const product = await loadProduct(gtin, req.user?.id)
   if (!product) return res.status(404).json({ error: 'Not in our database yet', gtin })
   res.json({ product })
+})
+
+// Draft for the confirm form, from Open Food Facts (+ USDA when a key is set).
+// Always 200: found=false just means the form starts empty.
+router.get('/:barcode/lookup', requireAuth, async (req, res) => {
+  const gtin = parseGtin(req, res)
+  if (!gtin) return
+  res.json({ draft: await lookupBarcode(gtin) })
 })
 
 // Confirm form submit: creates the product and logs the first sighting

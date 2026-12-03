@@ -66,8 +66,9 @@ test('ratings, status, sightings and my list', async () => {
   assert.equal(want.body.rating.expectation, 4)
   assert.equal(want.body.rating.stars, null)
 
-  assert.equal((await call('PUT', `/ratings/${product.id}`, { stars: 9 })).status, 400)
-  const tried = await call('PUT', `/ratings/${product.id}`, { stars: 5, vsOriginal: 'better', buyAgain: true, notes: 'great' })
+  assert.equal((await call('PUT', `/ratings/${product.id}`, { stars: 11 })).status, 400)
+  assert.equal((await call('PUT', `/ratings/${product.id}`, { expectation: 6 })).status, 400)
+  const tried = await call('PUT', `/ratings/${product.id}`, { stars: 8, vsOriginal: 'better', buyAgain: true, notes: 'great' })
   assert.equal(tried.body.rating.expectation, 4) // kept
   assert.ok(tried.body.rating.triedAt)
 
@@ -76,7 +77,7 @@ test('ratings, status, sightings and my list', async () => {
   assert.equal(seen.body.product.status, 'still_around')
   assert.equal(seen.body.product.sightings.count, 2)
   assert.match(seen.body.product.sightings.lastSeen, /^\d{4}-\d\d-\d\dT/) // ISO date, parseable on iOS
-  assert.equal(seen.body.product.myRating.stars, 5)
+  assert.equal(seen.body.product.myRating.stars, 8)
 
   const mine = await call('GET', '/products/mine')
   assert.equal(mine.body.products.length, 1)
